@@ -1,0 +1,32 @@
+services:
+  forum:
+    build: .
+    ports:
+      - "127.0.0.1:${FORUM_PORT:-8080}:80"
+    environment: &board_config
+      RB_HOST: database
+      RB_DATABASE: ${DB_NAME:-${MYSQL_DATABASE:-retroboard}}
+      RB_USER: ${DB_USER:-${MYSQL_USER:-retroboard}}
+      RB_PASSWORD: ${DB_PASSWORD:-${MYSQL_PASSWORD:?Renseignez DB_PASSWORD ou MYSQL_PASSWORD dans .env}}
+      RB_INSTALL_KEY: ${INSTALL_KEY:?Renseignez INSTALL_KEY dans .env}
+      RB_TIMEZONE: ${FORUM_TIMEZONE:-Europe/Brussels}
+      RB_MONGODB_URI: ${RB_MONGODB_URI:-}
+      RB_PUBLIC_URL: ${RB_PUBLIC_URL:-}
+      RB_SPAM_URL: ${RB_SPAM_URL:-}
+      RB_MAIL_FROM: ${RB_MAIL_FROM:-}
+      RB_SMTP_HOST: ${RB_SMTP_HOST:-}
+      RB_SMTP_PORT: ${RB_SMTP_PORT:-}
+      RB_SMTP_MODE: ${RB_SMTP_MODE:-starttls}
+      RB_SMTP_USER: ${RB_SMTP_USER:-}
+      RB_SMTP_PASSWORD: ${RB_SMTP_PASSWORD:-}
+    depends_on:
+      database:
+        condition: service_healthy
+  mailer:
+    profiles: ["mail"]
+    build: .
+    environment: *board_config
+    command: ["sh", "-c", "while true; do php /var/www/bin/mail.php; sleep 60; done"]
+    depends_on:
+      database:
+        condition: service_healthy

@@ -1,0 +1,25 @@
+services:
+  forum:
+    extends: {file: compose.app.yaml, service: forum}
+    environment:
+      RB_DRIVER: mariadb
+  mailer:
+    extends: {file: compose.app.yaml, service: mailer}
+    environment:
+      RB_DRIVER: mariadb
+  database:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-${MYSQL_DATABASE:-retroboard}}
+      MARIADB_USER: ${DB_USER:-${MYSQL_USER:-retroboard}}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-${MYSQL_PASSWORD:?Renseignez DB_PASSWORD ou MYSQL_PASSWORD dans .env}}
+      MARIADB_ROOT_PASSWORD: ${DB_ADMIN_PASSWORD:-${MYSQL_ROOT_PASSWORD:?Renseignez DB_ADMIN_PASSWORD ou MYSQL_ROOT_PASSWORD dans .env}}
+    volumes:
+      - forum_mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 25
+volumes:
+  forum_mariadb_data:

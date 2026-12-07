@@ -1,0 +1,369 @@
+{
+  "categories": [
+    {
+      "id": 1,
+      "title": "La communauté"
+    },
+    {
+      "id": 2,
+      "title": "Discussions générales"
+    },
+    {
+      "id": 3,
+      "title": "L’espace technique"
+    }
+  ],
+  "forums": [
+    {
+      "id": 1,
+      "title": "Annonces du forum",
+      "description": "La vie du forum, les nouveautés et les messages de l’équipe.",
+      "category": 1
+    },
+    {
+      "id": 2,
+      "title": "Présentations",
+      "description": "Un petit mot pour faire connaissance avec les autres membres.",
+      "category": 1
+    },
+    {
+      "id": 3,
+      "title": "Le café des membres",
+      "description": "Prenez une chaise et discutez de tout, autour d’un café.",
+      "category": 2
+    },
+    {
+      "id": 4,
+      "title": "Jeux vidéo",
+      "description": "Des salles d’arcade aux dernières découvertes sur console et PC.",
+      "category": 2
+    },
+    {
+      "id": 5,
+      "title": "Cinéma & musique",
+      "description": "Films cultes, bandes originales et disques qui tournent en boucle.",
+      "category": 2
+    },
+    {
+      "id": 6,
+      "title": "Création web",
+      "description": "Vos sites personnels, vos créations graphiques et vos astuces de code.",
+      "category": 3
+    },
+    {
+      "id": 7,
+      "title": "Entraide informatique",
+      "description": "Un souci matériel ou logiciel ? Les membres vous donnent un coup de main.",
+      "category": 3
+    }
+  ],
+  "members": [
+    {
+      "id": 1,
+      "username": "Pixeline",
+      "color": 0
+    },
+    {
+      "id": 2,
+      "username": "Modem56",
+      "color": 1
+    },
+    {
+      "id": 3,
+      "username": "Luna",
+      "color": 2
+    },
+    {
+      "id": 4,
+      "username": "Octet",
+      "color": 3
+    },
+    {
+      "id": 5,
+      "username": "Nemo",
+      "color": 4
+    },
+    {
+      "id": 6,
+      "username": "Cassette",
+      "color": 5
+    },
+    {
+      "id": 7,
+      "username": "Arcadia",
+      "color": 0
+    },
+    {
+      "id": 8,
+      "username": "Silex",
+      "color": 1
+    }
+  ],
+  "topics": [
+    {
+      "id": 1,
+      "forum": 1,
+      "title": "Bienvenue sur Vision Power Board !",
+      "pinned": true,
+      "locked": false,
+      "hours": 0.15,
+      "posts": [
+        {
+          "member": 1,
+          "body": "Les portes du forum sont ouvertes ! J’ai remis la cafetière en route et préparé les premières rubriques.\n\nCommencez par vous présenter. Ensuite, le café, l’atelier et le coin jeux vidéo sont à vous."
+        },
+        {
+          "member": 2,
+          "body": "Premier message depuis mon vieux portable. La petite enveloppe bleue m’avait manqué !"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "forum": 1,
+      "title": "La charte de la communauté",
+      "pinned": true,
+      "locked": true,
+      "hours": 6.15,
+      "posts": [
+        {
+          "member": 1,
+          "body": "Derrière chaque pseudo, il y a une personne. Accueillez les nouveaux, choisissez des titres précis et indiquez la source des créations que vous partagez.\n\nSi une discussion s’échauffe, prenez le temps de relire votre réponse. Merci à tous !"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "forum": 2,
+      "title": "Salut depuis la Belgique !",
+      "pinned": false,
+      "locked": false,
+      "hours": 1.15,
+      "posts": [
+        {
+          "member": 5,
+          "body": "Bonjour à toute la bande ! Je collectionne les vieux magazines de jeux vidéo et je viens de retrouver mes CD de démos. Est-ce qu’il y a d’autres collectionneurs par ici ?"
+        },
+        {
+          "member": 3,
+          "body": "Bienvenue ! J’ai encore quelques numéros avec les solutions imprimées en tout petit à la fin."
+        },
+        {
+          "member": 7,
+          "body": "Ah, les disques de démos… Bienvenue au club, Nemo !"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "forum": 2,
+      "title": "Une nouvelle passionnée de pixel art",
+      "pinned": false,
+      "locked": false,
+      "hours": 30.15,
+      "posts": [
+        {
+          "member": 3,
+          "body": "Salut, moi c’est Luna. J’aime dessiner de tout petits décors, surtout au crépuscule. Ravie de trouver un endroit où discuter des vieilles palettes de couleurs."
+        },
+        {
+          "member": 1,
+          "body": "Bienvenue Luna ! Le coin création web devrait te plaire."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "forum": 3,
+      "title": "Votre premier pseudo sur Internet ?",
+      "pinned": false,
+      "locked": false,
+      "hours": 1.65,
+      "posts": [
+        {
+          "member": 2,
+          "body": "Le mien vient évidemment du bruit du modem familial. J’attendais toujours que tout le monde ait fini de téléphoner pour me connecter. Et vous ?"
+        },
+        {
+          "member": 4,
+          "body": "Octet. Court, facile à retenir et surtout assez petit pour rentrer dans les tableaux de scores."
+        },
+        {
+          "member": 6,
+          "body": "Cassette, parce qu’il fallait bien rendre hommage aux compilations enregistrées à la radio."
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "forum": 3,
+      "title": "Le bureau de votre ancien PC",
+      "pinned": false,
+      "locked": false,
+      "hours": 50.15,
+      "posts": [
+        {
+          "member": 8,
+          "body": "J’ai retrouvé une photo de mon bureau, avec ses enceintes beige et son tapis de souris publicitaire. Vous gardez aussi des photos de vos premières machines ?"
+        },
+        {
+          "member": 5,
+          "body": "J’ai encore le tapis de souris, mais la photo s’est perdue !"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "forum": 4,
+      "title": "Quelle aventure vous a marqué sur GameCube ?",
+      "options": ["Eternal Darkness", "Luigi’s Mansion", "Metroid Prime", "Une autre aventure"],
+      "pinned": false,
+      "locked": false,
+      "hours": 2.55,
+      "posts": [
+        {
+          "member": 7,
+          "body": "Je relance Eternal Darkness. La première fois que le jeu m’a fait douter de ma télé, j’y ai vraiment cru. Quel jeu vous a laissé ce genre de souvenir ?"
+        },
+        {
+          "member": 3,
+          "body": "Luigi’s Mansion, pour l’ambiance du manoir et la façon dont Luigi fredonne quand il a peur."
+        },
+        {
+          "member": 8,
+          "body": "Pour moi c’est Metroid Prime. J’étais resté plusieurs minutes à regarder la pluie sur la visière."
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "forum": 4,
+      "title": "Vos souvenirs de parties en réseau local",
+      "pinned": false,
+      "locked": false,
+      "hours": 27.15,
+      "posts": [
+        {
+          "member": 4,
+          "body": "On descendait les écrans cathodiques au sous-sol pour une soirée qui finissait le lendemain. Vous jouiez à quoi en réseau local ?"
+        },
+        {
+          "member": 2,
+          "body": "Age of Empires II. La moitié de la soirée passait dans la création de la carte."
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "forum": 5,
+      "title": "La bande originale que vous réécoutez",
+      "pinned": false,
+      "locked": false,
+      "hours": 7.15,
+      "posts": [
+        {
+          "member": 6,
+          "body": "Je redécouvre des musiques de films au casque. Quel album vous remet tout de suite une scène en tête ?"
+        },
+        {
+          "member": 7,
+          "body": "Les premières notes de Jurassic Park, et je revois la jeep s’arrêter dans la plaine."
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "forum": 5,
+      "title": "Vos soirées science-fiction",
+      "pinned": false,
+      "locked": false,
+      "hours": 80.15,
+      "posts": [
+        {
+          "member": 5,
+          "body": "On prépare un petit ciné-club entre amis. Je cherche un film de science-fiction qui donne envie de discuter après le générique."
+        },
+        {
+          "member": 6,
+          "body": "Contact a lancé une discussion interminable chez nous. J’en garde un très bon souvenir."
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "forum": 6,
+      "title": "Dessiner une icône en 16 × 16",
+      "pinned": false,
+      "locked": false,
+      "hours": 3.15,
+      "posts": [
+        {
+          "member": 3,
+          "body": "Je commence par dessiner la silhouette avec une seule couleur, puis je rajoute une lumière en haut à gauche. Vous avez des astuces pour que l’icône reste lisible ?"
+        },
+        {
+          "member": 1,
+          "body": "Je la regarde à sa taille réelle après chaque retouche. Le détail que je préfère en zoom est souvent le premier à disparaître !"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "forum": 6,
+      "title": "Le retour des sites personnels",
+      "pinned": false,
+      "locked": false,
+      "hours": 45.15,
+      "posts": [
+        {
+          "member": 1,
+          "body": "J’ai ressorti mon ancien site de dessins. Une page d’accueil, trois liens et un livre d’or : ça donne envie de remettre les mains dans le HTML."
+        },
+        {
+          "member": 4,
+          "body": "Je refais justement le mien avec une galerie toute simple. Ça fait du bien de choisir chaque couleur."
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "forum": 7,
+      "title": "Mon écran cathodique tire sur le bleu",
+      "pinned": false,
+      "locked": false,
+      "hours": 9.15,
+      "posts": [
+        {
+          "member": 8,
+          "body": "Sur mon vieux PC, tout le bureau prend parfois une teinte bleue. Quelqu’un a déjà vu ça avec un câble VGA ?"
+        },
+        {
+          "member": 4,
+          "body": "J’avais eu la même chose avec une broche tordue sur la fiche. Un autre câble m’a permis de confirmer."
+        },
+        {
+          "member": 8,
+          "body": "C’était bien le câble. Les couleurs sont revenues, merci !"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "forum": 7,
+      "title": "Numériser ses anciennes photos",
+      "pinned": false,
+      "locked": false,
+      "hours": 75.15,
+      "posts": [
+        {
+          "member": 2,
+          "body": "J’ai un carton de tirages à numériser. Comment organisez-vous les fichiers pour retrouver facilement une année ou une personne ?"
+        },
+        {
+          "member": 5,
+          "body": "Un dossier par année et la date au début du nom de fichier. Je note aussi les prénoms tant que je m’en souviens."
+        }
+      ]
+    }
+  ]
+}

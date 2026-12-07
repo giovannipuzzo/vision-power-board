@@ -1,0 +1,3 @@
+# Fins de ligne Unix dans le dépôt comme dans les conteneurs Linux, quel que soit le système de travail.
+* text=auto eol=lf
+*.png binary

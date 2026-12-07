@@ -1,0 +1,11 @@
+# Configuration privée : secrets, mots de passe et clé d’installation.
+.env
+config/config.php
+
+# Dépendances Composer, installées par l’image Docker ou par « composer install ».
+vendor/
+
+# Résultats des tests de parité (journaux, archives de sauvegarde et d’export).
+tests/out/
+tests/baseline/
+__pycache__/

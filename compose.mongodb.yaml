@@ -1,0 +1,43 @@
+services:
+  forum:
+    extends: {file: compose.app.yaml, service: forum}
+    environment:
+      RB_DRIVER: mongodb
+      RB_PORT: 27017
+  mailer:
+    extends: {file: compose.app.yaml, service: mailer}
+    environment:
+      RB_DRIVER: mongodb
+      RB_PORT: 27017
+  database:
+    image: mongo:8.0
+    # Les transactions MongoDB exigent un replica set, ici réduit à un seul nœud.
+    # Avec l'authentification, ses membres partagent une clé interne, régénérée à chaque démarrage.
+    entrypoint:
+      - bash
+      - -c
+      - head -c 756 /dev/urandom | base64 > /etc/mongo-keyfile && chmod 400 /etc/mongo-keyfile && chown 999:999 /etc/mongo-keyfile && exec docker-entrypoint.sh "$$@"
+      - --
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--keyFile", "/etc/mongo-keyfile"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: ${DB_ADMIN_PASSWORD:?Renseignez DB_ADMIN_PASSWORD dans .env}
+      MONGO_INITDB_DATABASE: ${DB_NAME:-${MYSQL_DATABASE:-retroboard}}
+      FORUM_DB_USER: ${DB_USER:-${MYSQL_USER:-retroboard}}
+      FORUM_DB_PASSWORD: ${DB_PASSWORD:?Renseignez DB_PASSWORD dans .env}
+    volumes:
+      - forum_mongodb_data:/data/db
+      - ./docker/mongodb-init.js:/docker-entrypoint-initdb.d/10-forum.js:ro
+    healthcheck:
+      # Initialise le replica set au premier passage, puis attend que ce nœud devienne primaire.
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet -u root -p "$$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval
+          "try { quit(rs.status().myState === 1 ? 0 : 1) } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'database:27017'}]}); quit(1) }"
+      interval: 3s
+      timeout: 10s
+      retries: 40
+      start_period: 10s
+volumes:
+  forum_mongodb_data:

@@ -1,0 +1,5 @@
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^sujet/([0-9]+)(?:/[^/]*)?/?$ permalink.php?id=$1 [L]
+RewriteRule ^forum/([0-9]+)(?:/[^/]*)?/?$ permalink.php?id=$1&section=forum [L]
+</IfModule>

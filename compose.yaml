@@ -1,0 +1,25 @@
+services:
+  forum:
+    extends: {file: compose.app.yaml, service: forum}
+    environment:
+      RB_DRIVER: mysql
+  mailer:
+    extends: {file: compose.app.yaml, service: mailer}
+    environment:
+      RB_DRIVER: mysql
+  database:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-${MYSQL_DATABASE:-retroboard}}
+      MYSQL_USER: ${DB_USER:-${MYSQL_USER:-retroboard}}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-${MYSQL_PASSWORD:?Renseignez DB_PASSWORD ou MYSQL_PASSWORD dans .env}}
+      MYSQL_ROOT_PASSWORD: ${DB_ADMIN_PASSWORD:-${MYSQL_ROOT_PASSWORD:?Renseignez DB_ADMIN_PASSWORD ou MYSQL_ROOT_PASSWORD dans .env}}
+    volumes:
+      - forum_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 25
+volumes:
+  forum_data:
