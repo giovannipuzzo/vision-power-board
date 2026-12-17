@@ -65,7 +65,7 @@ function vAccount(PDO|MongoAdapter $db,?array $me): ?array {
     return $me;
 }
 function ipGuard(PDO|MongoAdapter $db): void {
-    $ip=$_SERVER['REMOTE_ADDR']??'';
+    $ip=clientIp();
     foreach(vlist(vsec($db)['ips']) as $blocked){
         if(@inet_pton($ip)!==false && inet_pton($ip)===@inet_pton($blocked))problem(403,'Accès bloqué pour cette adresse IP.');
     }
@@ -153,10 +153,10 @@ function notifyMember(PDO|MongoAdapter $db,int $id,string $label,?int $tid=null)
     $p=vs($db,'profile',$id);
     if(!empty($p['verified'])&&!empty($p['mail']))queuedMail($db,$id,$p['email'],'Une nouvelle notification vous attend sur votre forum Vision Power Board.');
 }
-// Décode les pièces reçues en base64, les vérifie et les rattache au message dans la transaction de publication.
-function attachFiles(PDO|MongoAdapter $db,int $pid,array $in):void{
+// Décode et vérifie les pièces reçues en base64, avant toute écriture en base.
+function checkedFiles(array $in):array{
     $files=$in['files']??[];if(!is_array($files)||count($files)>4)problem(422,'Quatre fichiers maximum par message.');
-    $attachments=attachmentRepository($db);
+    $checked=[];
     foreach($files as $f){
         if(!is_array($f))problem(422,'Fichier invalide.');
         $name=inputText($f,'name',1,140,'Le nom du fichier');
@@ -164,8 +164,29 @@ function attachFiles(PDO|MongoAdapter $db,int $pid,array $in):void{
         if(!in_array($ext,['png','jpg','jpeg','gif','webp','pdf','txt','csv','zip'],true)||preg_match('~[/\\\\\x00-\x1f]~',$name))problem(422,'Ce nom ou ce type de pièce jointe est refusé.');
         $b=is_string($f['data']??null)?base64_decode($f['data'],true):false;
         if($b===false||strlen($b)>524288||$b==='')problem(422,'Chaque pièce jointe doit contenir de 1 à 524 288 octets.');
-        $attachments->store($pid,$name,$b);
+        if(!attachmentMatchesExtension($ext,$b))problem(422,'Le contenu de « '.$name.' » ne correspond pas à son extension.');
+        $checked[]=[$name,$b];
     }
+    return $checked;
+}
+// Rattache au message, dans la transaction de publication, les pièces déjà vérifiées par checkedFiles().
+function attachFiles(PDO|MongoAdapter $db,int $pid,array $files):void{
+    $attachments=attachmentRepository($db);
+    foreach($files as [$name,$bytes])$attachments->store($pid,$name,$bytes);
+}
+// Vérifie la signature réelle du fichier : une extension .png doit contenir une image PNG, etc.
+function attachmentMatchesExtension(string $ext,string $bytes):bool{
+    return match($ext){
+        'png'=>str_starts_with($bytes,"\x89PNG\r\n\x1a\n"),
+        'jpg','jpeg'=>str_starts_with($bytes,"\xFF\xD8\xFF"),
+        'gif'=>str_starts_with($bytes,'GIF87a')||str_starts_with($bytes,'GIF89a'),
+        'webp'=>strlen($bytes)>=12&&str_starts_with($bytes,'RIFF')&&substr($bytes,8,4)==='WEBP',
+        'pdf'=>str_starts_with($bytes,'%PDF-'),
+        'zip'=>str_starts_with($bytes,"PK\x03\x04")||str_starts_with($bytes,"PK\x05\x06"),
+        // Texte : sans octet nul ni balise HTML ou script en tête de fichier.
+        'txt','csv'=>!str_contains($bytes,"\0")&&!preg_match('/^\s*<(?:!doctype|html|script|svg|\?xml)/i',$bytes),
+        default=>false,
+    };
 }
 function spamCheck(PDO|MongoAdapter $db,array $me,string $content,bool $external):void{
     $s=vsec($db);$score=preg_match_all('~https?://~i',$content);

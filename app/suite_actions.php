@@ -132,7 +132,7 @@ function suiteWrite(PDO|MongoAdapter $db,?array $me,string $op,array $in):array{
             }break;
         case 'x_security':
             $s=['captcha'=>$on('captcha'),'qa'=>$on('qa'),'question'=>$text('question',150,1),'answer'=>$text('answer',80,1),'blacklist'=>$text('blacklist',1500),'ips'=>$text('ips',1500),'threshold'=>max(1,min(30,(int)($in['threshold']??4))),'flood'=>max(0,min(180,(int)($in['flood']??5)))];
-            foreach(vlist($s['ips']) as $ip)if(!filter_var($ip,FILTER_VALIDATE_IP)||@inet_pton($ip)===@inet_pton($_SERVER['REMOTE_ADDR']??''))problem(422,'Adresse IP invalide ou utilisée par votre session.');
+            foreach(vlist($s['ips']) as $ip)if(!filter_var($ip,FILTER_VALIDATE_IP)||@inet_pton($ip)===@inet_pton(clientIp()))problem(422,'Adresse IP invalide ou utilisée par votre session.');
             vsSave($db,'security',0,$s);break;
         case 'x_theme':
             $v=vtheme($db);foreach(['accent'=>7,'template'=>15,'lang'=>5,'smileys'=>20,'fields'=>350,'codes'=>1000,'packs'=>1000,'groups'=>350] as $k=>$max)$v[$k]=$text($k,$max);

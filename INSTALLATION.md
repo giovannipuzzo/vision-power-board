@@ -108,6 +108,18 @@ php -S 127.0.0.1:8080 -t public
 
 Le serveur intégré de PHP convient au développement local. Pour un hébergement public, servez le dossier public avec Apache ou Nginx et PHP, avec HTTPS.
 
+## Mettre le forum en ligne derrière un serveur intermédiaire
+
+Avec Docker, le forum n’écoute que sur `127.0.0.1` : un serveur intermédiaire (Nginx, Caddy, Traefik…) reçoit les visiteurs en HTTPS et leur transmet les pages. Le forum voit alors l’adresse IP de cet intermédiaire, et non celle des visiteurs. Pour que les limites de tentatives de connexion, le blocage d’adresses IP et le cookie de session sécurisé fonctionnent :
+
+1. Configurez l’intermédiaire pour transmettre `X-Forwarded-For` (adresse du visiteur) et `X-Forwarded-Proto` (`https`). Avec Nginx : `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;` et `proxy_set_header X-Forwarded-Proto $scheme;`. Caddy et Traefik le font par défaut.
+2. Indiquez dans `RB_TRUSTED_PROXIES` (fichier `.env`) l’adresse IP de l’intermédiaire **telle que le forum la voit**, par exemple la passerelle du réseau Docker du forum (souvent `172.18.0.1` ; `docker network inspect` la donne). Plusieurs adresses se séparent par des virgules. Sans cette variable, les en-têtes `X-Forwarded-*` sont ignorés, car n’importe quel visiteur pourrait les inventer.
+3. Renseignez `RB_PUBLIC_URL` avec l’adresse publique en `https://` : le cookie de session est alors toujours marqué « Secure ».
+
+Hors Docker, définissez ces variables dans la configuration du serveur web (par exemple `SetEnv RB_TRUSTED_PROXIES 127.0.0.1` avec Apache).
+
+La connexion est limitée à 18 essais par adresse IP et à 10 essais par pseudo toutes les 15 minutes. Les pages envoient une politique de sécurité du contenu stricte et interdisent l’affichage du forum dans un cadre d’un autre site ; avec Apache, activez `mod_headers` pour que la page d’accueil statique en profite aussi (l’image Docker le fait). Les pièces jointes doivent avoir un contenu conforme à leur extension : un fichier `.png` qui n’est pas une image PNG est refusé.
+
 ## Prendre en main le forum
 
 - **Membres** ouvre l’annuaire. Un profil présente la date d’inscription, le nombre de messages et les sujets ouverts par la personne.

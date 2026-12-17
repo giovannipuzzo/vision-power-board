@@ -133,8 +133,11 @@ class Scenario:
 
         created = self.record("nouveau sujet avec sondage", alice, "create",
                               {"id": 3, "title": "Sujet de parité", "body": "Premier message [b]gras[/b]",
-                               "options": "Oui\nNon", "files": [{"name": "notes.txt", "data": base64.b64encode(b"bonjour\x00\xff").decode()}]}, 200)
+                               "options": "Oui\nNon", "files": [{"name": "notes.zip", "data": base64.b64encode(b"PK\x03\x04bonjour\x00\xff").decode()}]}, 200)
         tid = created["id"]
+        self.record("fausse image refusée", alice, "create",
+                    {"id": 3, "title": "Image piégée", "body": "Essai",
+                     "files": [{"name": "photo.png", "data": base64.b64encode(b"<html><script>alert(1)</script>").decode()}]}, 422)
         first_post = created["post_id"]
         reply = self.record("réponse de bruno", bruno, "reply", {"id": tid, "body": "Réponse de Bruno", "files": []}, 200)
         bruno_post = reply["post_id"]

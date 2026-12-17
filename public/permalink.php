@@ -1,5 +1,7 @@
 <?php
 declare(strict_types=1);
+require_once dirname(__DIR__).'/app/bootstrap.php';
+securityHeaders();
 $id=filter_var($_GET['id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
 if(!$id){http_response_code(404);exit;}
 // Le lien lisible ouvre le même client que l’index. La balise base maintient les chemins des ressources et de l’API après réécriture de l’URL.
