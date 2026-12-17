@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 function writeAction(PDO|MongoAdapter $db, ?array $me, string $action, array $in, AccountRepository $accounts): array {
-    $ip = $_SERVER['REMOTE_ADDR'] ?? 'local';
+    $ip = clientIp();
     switch ($action) {
         case 'register':
             throttle($db,'register',8,900,$ip);
@@ -19,6 +19,8 @@ function writeAction(PDO|MongoAdapter $db, ?array $me, string $action, array $in
         case 'login':
             throttle($db,'login',18,900,$ip);
             $name=inputText($in,'username',1,32,'Le pseudo');
+            // Limite aussi par compte visé : des essais répartis sur beaucoup d’adresses IP restent bornés.
+            throttle($db,'login-account',10,900,(function_exists('mb_strtolower')?mb_strtolower($name,'UTF-8'):strtolower($name)));
             $p=$in['password'] ?? '';
             $row=$accounts->findCredentials($name);
             $dummy='$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.';
@@ -47,6 +49,7 @@ function writeAction(PDO|MongoAdapter $db, ?array $me, string $action, array $in
             if($action==='create'){$boardId=$id;needForum($db,$me,$id,'write');}else{$boardId=(int)getTopic($db,$me,$id,'write')['forum_id'];}
             writingGuard($db,$me,$title.' '.$body,in_array($boardId,grants($db,null),true));
             throttle($db,'posting',25,120,(string)$uid);
+            $files=checkedFiles($in);
             $db->beginTransaction();
             $publication=publicationRepository($db);
             if ($action==='create') {
@@ -60,7 +63,7 @@ function writeAction(PDO|MongoAdapter $db, ?array $me, string $action, array $in
             }
             $pid=$publication->createPost($tid,$uid,$body);
             // La transaction englobe le message, ses pièces jointes, le suivi de lecture et l’invalidation de l’index.
-            attachFiles($db,$pid,$in);
+            attachFiles($db,$pid,$files);
             installedHook($db,'post.created',['post_id'=>$pid,'topic_id'=>$tid,'member_id'=>$uid]);
             if($action==='reply'){
                 foreach(communityRepository($db)->followers($tid,$uid) as $follower)

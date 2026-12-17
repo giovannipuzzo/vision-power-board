@@ -5,7 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libzip-dev libp
     && docker-php-ext-install pdo_mysql pdo_pgsql zip \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
-RUN a2enmod rewrite && sed -i '/<Directory \/var\/www\/>/,/<\/Directory>/s/AllowOverride None/AllowOverride FileInfo/' /etc/apache2/apache2.conf
+RUN a2enmod rewrite headers && sed -i '/<Directory \/var\/www\/>/,/<\/Directory>/s/AllowOverride None/AllowOverride FileInfo/' /etc/apache2/apache2.conf
 WORKDIR /var/www
 COPY composer.json /var/www/composer.json
 RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader

@@ -1,0 +1,12 @@
+# Jamais dans l’image Docker : secrets et configuration locale.
+# Avec Docker, la configuration passe par les variables d’environnement de compose (fichier .env).
+.env
+.env.*
+!.env.example
+config/config.php
+
+# Inutile dans l’image.
+.git
+vendor/
+tests/
+APERCU.html

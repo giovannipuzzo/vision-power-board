@@ -3,3 +3,11 @@ RewriteEngine On
 RewriteRule ^sujet/([0-9]+)(?:/[^/]*)?/?$ permalink.php?id=$1 [L]
 RewriteRule ^forum/([0-9]+)(?:/[^/]*)?/?$ permalink.php?id=$1&section=forum [L]
 </IfModule>
+
+# En-têtes de sécurité pour la page d’accueil et les fichiers statiques (api.php et permalink.php les envoient eux-mêmes).
+<IfModule mod_headers.c>
+Header set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+Header set X-Frame-Options "DENY"
+Header set X-Content-Type-Options "nosniff"
+Header set Referrer-Policy "same-origin"
+</IfModule>

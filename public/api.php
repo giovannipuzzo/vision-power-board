@@ -18,11 +18,11 @@ ini_set('display_errors','0');
 ini_set('session.use_strict_mode','1');
 ini_set('session.use_only_cookies','1');
 session_name('retroboard_sid');
-session_set_cookie_params(['httponly'=>true,'secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS']!=='off','samesite'=>'Lax','path'=>rtrim(str_replace('\\','/',dirname($_SERVER['SCRIPT_NAME'])), '/').'/']);
+session_set_cookie_params(['httponly'=>true,'secure'=>requestIsHttps(),'samesite'=>'Lax','path'=>rtrim(str_replace('\\','/',dirname($_SERVER['SCRIPT_NAME'])), '/').'/']);
 session_start();
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
-header('X-Content-Type-Options: nosniff');
+securityHeaders();
 $_SESSION['csrf'] ??= bin2hex(random_bytes(24));
 try {
     $cfg=configuration(); $db=connection($cfg);

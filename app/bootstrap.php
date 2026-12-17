@@ -38,6 +38,44 @@ function configuration(): array {
     return $defaults;
 }
 
+// Derrière un serveur intermédiaire (Nginx, Caddy, Traefik…), REMOTE_ADDR est l’adresse de cet intermédiaire.
+// Les en-têtes X-Forwarded-* ne sont crus que si la requête vient d’une adresse listée dans RB_TRUSTED_PROXIES.
+function trustedProxy(): bool {
+    $remote = $_SERVER['REMOTE_ADDR'] ?? '';
+    $packed = @inet_pton($remote);
+    if ($packed === false) return false;
+    foreach (preg_split('/[\s,]+/', (string)getenv('RB_TRUSTED_PROXIES'), -1, PREG_SPLIT_NO_EMPTY) as $proxy) {
+        if ($proxy === '*' || @inet_pton($proxy) === $packed) return true;
+    }
+    return false;
+}
+// Adresse du visiteur : la plus à droite de X-Forwarded-For qui n’est pas un intermédiaire de confiance.
+function clientIp(): string {
+    $remote = $_SERVER['REMOTE_ADDR'] ?? 'local';
+    if (!trustedProxy()) return $remote;
+    $trusted = preg_split('/[\s,]+/', (string)getenv('RB_TRUSTED_PROXIES'), -1, PREG_SPLIT_NO_EMPTY);
+    $chain = array_reverse(array_map('trim', explode(',', (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''))));
+    foreach ($chain as $ip) {
+        if (filter_var($ip, FILTER_VALIDATE_IP) === false) break;
+        if (!in_array($ip, $trusted, true) || in_array('*', $trusted, true)) return $ip;
+    }
+    return $remote;
+}
+// HTTPS direct, HTTPS signalé par un intermédiaire de confiance, ou adresse publique déclarée en https://.
+function requestIsHttps(): bool {
+    if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') return true;
+    if (trustedProxy() && strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https') return true;
+    return str_starts_with(strtolower((string)getenv('RB_PUBLIC_URL')), 'https://');
+}
+// En-têtes communs à toutes les réponses : interdiction d’afficher le forum dans un cadre et politique de contenu stricte.
+function securityHeaders(): void {
+    header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+    header('X-Frame-Options: DENY');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: same-origin');
+    if (requestIsHttps()) header('Strict-Transport-Security: max-age=31536000');
+}
+
 function connection(array $cfg): PDO|MongoAdapter {
     $engine = $cfg['driver'] ?? 'mysql';
     if ($engine === 'mongodb') return MongoAdapter::fromConfig($cfg);

@@ -76,13 +76,13 @@ def smoke(engine):
         fid = home["forums"][0]["id"]
         result = request("create", {"id": fid, "title": "Compatibilité Forumtest",
                                     "body": "C'est un essai à restaurer.",
-                                    "files": [{"name": "binaire.zip", "data": "AP9c"}]})["data"]
+                                    "files": [{"name": "binaire.zip", "data": "UEsDBAD/XA=="}]})["data"]
         tid, pid = result["id"], result["post_id"]
         hits = request("plus&tab=search&q=forumtest")["data"]["topics"]
         assert any(int(row["id"]) == int(tid) for row in hits)
         post = request("topic&id=" + str(tid))["data"]["posts"][0]
         attachment = request("stream&format=file&id=" + str(post["files"][0]["id"]), raw=True)
-        assert attachment == bytes([0, 255, 92])
+        assert attachment == b"PK\x03\x04" + bytes([0, 255, 92])
         request("x_edit_post", {"id": pid, "topic_id": tid, "body": "Texte révisé",
                                 "original_body": post["body"]})
         request("presence", {"place": "topic", "id": tid})
@@ -99,7 +99,7 @@ def smoke(engine):
         assert database(check, "restored").strip().decode() == "Texte révisé"
         encoding = "encode(bytes,'hex')" if engine == "pgsql" else "HEX(bytes)"
         assert database(("SELECT " + encoding + " FROM rb_files ORDER BY id DESC LIMIT 1;").encode(),
-                        "restored").strip().lower() == b"00ff5c"
+                        "restored").strip().lower() == b"504b030400ff5c"
         assert database(b"SELECT COUNT(*) FROM rb_live_sessions;", "restored").strip() == b"0"
         database(b"INSERT INTO rb_categories(title,position) VALUES ('Apres restauration',2000);", "restored")
         print(engine + " OK", flush=True)

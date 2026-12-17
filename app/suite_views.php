@@ -73,7 +73,7 @@ function suiteStream(PDO|MongoAdapter $db,?array $me,int $started):void{
     $feeds=feedRepository($db);
     $base=rtrim(getenv('RB_PUBLIC_URL')?:'', '/');
     if(!$base){$host=$_SERVER['HTTP_HOST']??'localhost';if(!preg_match('/^[a-zA-Z0-9.:\[\]-]+$/D',$host))$host='localhost';
-        $base=(!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off'?'https://':'http://').$host.rtrim(str_replace('\\','/',dirname($_SERVER['SCRIPT_NAME'])),'/');}
+        $base=(requestIsHttps()?'https://':'http://').$host.rtrim(str_replace('\\','/',dirname($_SERVER['SCRIPT_NAME'])),'/');}
     $list=$feeds->recentTopics(grants($db,$public),60);
     if($fmt==='lofi'){
         header('Content-Type: text/html; charset=utf-8');echo '<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vision Power Board · Lo-Fi</title><body><main><h1>Vision Power Board · Lo-Fi</h1><p><a href="./">Version complète</a> · <a href="?action=stream&amp;format=lofi">Sujets récents</a></p>';
